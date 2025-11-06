@@ -1,0 +1,56 @@
+
+{# Sadece kullanıcı satırlarını döndür #}
+{% for user in users %}
+<tr>
+  <td class="ps-3">{{ user[0] }}</td>
+  <td><span class="fw-semibold">{{ user[1] }}</span></td>
+  <td><span class="text-info">{{ user[3] }}</span></td>
+  <td>
+    {% if user[1] != 'admin' %}
+      <select class="form-select form-select-sm d-inline w-auto user-role-select" data-user-id="{{ user[0] }}">
+        <option value="Sadece Görüntüleyici" {% if user[2]=='Sadece Görüntüleyici' %}selected{% endif %}>Sadece Görüntüleyici</option>
+        <option value="Görevli" {% if user[2]=='Görevli' %}selected{% endif %}>Görevli</option>
+        <option value="Admin" {% if user[2]=='Admin' %}selected{% endif %}>Admin</option>
+      </select>
+    {% else %}
+      <span class="badge bg-secondary">{{ user[2] }}</span>
+    {% endif %}
+  </td>
+  <td class="text-end pe-3">
+    {% if user[1] != 'admin' %}
+      <input type="checkbox" class="form-check-input user-select-checkbox" value="{{ user[0] }}">
+    {% endif %}
+  </td>
+</tr>
+{% endfor %}
+
+{# Boş satır - sayfalama için ayırıcı #}
+{% if total_pages > 1 %}
+<tr class="user-pagination-row">
+  <td colspan="5" class="pt-3 pb-0">
+    <div id="userPaginationContainer">
+      <nav>
+        <ul class="pagination justify-content-center mb-0">
+          <li class="page-item {% if page == 1 %}disabled{% endif %}">
+            <button type="button" class="page-link user-page-btn" data-page="1" onclick="loadUserManagementContent(1)" {% if page == 1 %}disabled{% endif %}>&laquo;</button>
+          </li>
+          <li class="page-item {% if page == 1 %}disabled{% endif %}">
+            <button type="button" class="page-link user-page-btn" data-page="{{ page-1 }}" onclick="loadUserManagementContent({{ page-1 }})" {% if page == 1 %}disabled{% endif %}>&lsaquo;</button>
+          </li>
+          {% for p in range(1, total_pages+1) %}
+          <li class="page-item {% if page == p %}active{% endif %}">
+            <button type="button" class="page-link user-page-btn" data-page="{{ p }}" onclick="loadUserManagementContent({{ p }})" {% if page == p %}disabled{% endif %}>{{ p }}</button>
+          </li>
+          {% endfor %}
+          <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+            <button type="button" class="page-link user-page-btn" data-page="{{ page+1 }}" onclick="loadUserManagementContent({{ page+1 }})" {% if page == total_pages %}disabled{% endif %}>&rsaquo;</button>
+          </li>
+          <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+            <button type="button" class="page-link user-page-btn" data-page="{{ total_pages }}" onclick="loadUserManagementContent({{ total_pages }})" {% if page == total_pages %}disabled{% endif %}>&raquo;</button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </td>
+</tr>
+{% endif %}

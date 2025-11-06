@@ -1,0 +1,157 @@
+<!-- İşlem Geçmişi Modal -->
+<div class="modal fade" id="logsModal" tabindex="-1" aria-labelledby="logsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="logsModalLabel">
+                    <i class="bi bi-journal-text me-2 text-info"></i>
+                    İşlem Geçmişi
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Filtreleme Paneli -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="card-title mb-0">
+                                    <i class="bi bi-funnel me-2"></i>
+                                    Filtreleme Seçenekleri
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-md-3">
+                                        <label for="operationFilter" class="form-label">İşlem Türü</label>
+                                        <select class="form-select" id="operationFilter">
+                                            <option value="">Tümü</option>
+                                            <option value="Ekleme">Ekleme</option>
+                                            <option value="Güncelleme">Güncelleme</option>
+                                            <option value="Silme">Silme</option>
+                                            <option value="Stok Artırma">Stok Artırma</option>
+                                            <option value="Stok Azaltma">Stok Azaltma</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="userFilter" class="form-label">Kullanıcı</label>
+                                        <input type="text" class="form-control" id="userFilter" placeholder="Kullanıcı adı...">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="dateFilter" class="form-label">Zaman Aralığı</label>
+                                        <select class="form-select" id="dateFilter">
+                                            <option value="">Tümü</option>
+                                            <option value="24h">Son 24 Saat</option>
+                                            <option value="7d">Son 7 Gün</option>
+                                            <option value="30d">Son 30 Gün</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3 d-flex align-items-end">
+                                        <div class="btn-group w-100" role="group">
+                                            <button type="button" class="btn btn-primary" onclick="filterLogs()">
+                                                <i class="bi bi-search"></i> Filtrele
+                                            </button>
+                                            <button type="button" class="btn btn-outline-secondary" onclick="clearLogFilters()">
+                                                <i class="bi bi-arrow-clockwise"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Log Tablosu -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover" id="logsTable">
+                                <thead>
+                                    <tr>
+                                        <th width="80">
+                                            <i class="bi bi-hash me-1"></i>ID
+                                        </th>
+                                        <th>
+                                            <i class="bi bi-box me-1"></i>Ürün
+                                        </th>
+                                        <th width="120">
+                                            <i class="bi bi-gear me-1"></i>İşlem
+                                        </th>
+                                        <th>
+                                            <i class="bi bi-arrow-right me-1"></i>Değişiklik
+                                        </th>
+                                        <th width="120">
+                                            <i class="bi bi-person me-1"></i>Kullanıcı
+                                        </th>
+                                        <th width="140">
+                                            <i class="bi bi-clock me-1"></i>Tarih/Saat
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody id="logsTableBody">
+                                    <tr>
+                                        <td colspan="6" class="text-center py-4">
+                                            <div class="loading-spinner me-2"></div>
+                                            Loglar yükleniyor...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Sayfalama için placeholder -->
+                        <div id="logsPagination" class="d-flex justify-content-center mt-3">
+                            <!-- Pagination burada oluşturulacak -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- İstatistikler -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col-md-3">
+                                        <div class="d-flex flex-column">
+                                            <span class="h5 mb-0" id="totalLogsCount">-</span>
+                                            <small class="dashboard-recent-white">Toplam Log</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="d-flex flex-column">
+                                            <span class="h5 mb-0" id="todayLogsCount">-</span>
+                                            <small class="dashboard-recent-white">Son 24 saat</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="d-flex flex-column">
+                                            <span class="h5 mb-0" id="mostActiveUser">-</span>
+                                            <small class="dashboard-recent-white">En Aktif Kullanıcı</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="d-flex flex-column">
+                                            <span class="h5 mb-0" id="mostCommonOperation">-</span>
+                                            <small class="dashboard-recent-white">En Sık İşlem</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-2"></i>
+                    Kapat
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,538 @@
+{% extends "base.html" %}
+
+{% block title %}Ana Sayfa - Stok Takip Sistemi{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card fade-in-up">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h1 class="display-6 mb-2 dashboard-welcome-text">
+                                <i class="bi bi-speedometer2 me-3 text-primary"></i>
+                                Hoş Geldiniz, {{ display_name }}!
+                            </h1>
+                            <p class="lead mb-0 dashboard-welcome-desc">
+                                Stok takip sistemi kontrol paneli - {{ role }} yetkisi ile giriş yaptınız
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="d-flex justify-content-end align-items-center">
+                                <span class="badge bg-info fs-6 me-3">{{ role }}</span>
+                                <small class="dashboard-date-info">
+                                    <i class="bi bi-clock me-1"></i>
+                                    {{ current_time }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stats-card h-100 fade-in-up" style="animation-delay: 0.1s;">
+                <div class="card-body text-center">
+                    <div class="display-4 text-primary mb-3">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                        <h3 class="fw-bold">{{ stats.total_items }}</h3>
+                        <p class="dashboard-stats-title mb-0">Toplam Ürün</p>
+                    <small class="text-success">
+                        <i class="bi bi-graph-up me-1"></i>
+                        Kayıtlı ürün sayısı
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stats-card h-100 fade-in-up" style="animation-delay: 0.2s;">
+                <div class="card-body text-center">
+                    <div class="display-4 text-success mb-3">
+                        <i class="bi bi-boxes"></i>
+                    </div>
+                        <h3 class="fw-bold">{{ stats.total_stock }}</h3>
+                        <p class="dashboard-stats-title mb-0">Toplam Stok</p>
+                    <small class="text-info">
+                        <i class="bi bi-collection me-1"></i>
+                        Mevcut stok miktarı
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stats-card h-100 fade-in-up" style="animation-delay: 0.3s;">
+                <div class="card-body text-center">
+                    <div class="display-4 text-warning mb-3">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                        <h3 class="fw-bold">{{ stats.low_stock }}</h3>
+                        <p class="dashboard-stats-title mb-0">Az Stok</p>
+                    <small class="text-warning">
+                        <i class="bi bi-bell me-1"></i>
+                        Dikkat gerekiyor
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stats-card h-100 fade-in-up" style="animation-delay: 0.4s;">
+                <div class="card-body text-center">
+                    <div class="display-4 text-danger mb-3">
+                        <i class="bi bi-x-circle"></i>
+                    </div>
+                        <h3 class="fw-bold">{{ stats.out_of_stock }}</h3>
+                        <p class="dashboard-stats-title mb-0">Tükenen</p>
+                    <small class="text-danger">
+                        <i class="bi bi-alarm me-1"></i>
+                        Acil eylem gerekli
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Quick Actions Panel -->
+        {% if role in ['Admin', 'Görevli'] %}
+        <div class="col-lg-8 mb-4">
+            <div class="card fade-in-up" style="animation-delay: 0.5s;">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-lightning-charge me-2"></i>
+                        Hızlı İşlemler
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <button class="btn btn-primary btn-modern w-100 h-100" onclick="addItemModal()">
+                                <i class="bi bi-plus-circle-fill d-block mb-2" style="font-size: 2rem;"></i>
+                                <span class="fw-bold">Yeni Ürün Ekle</span>
+                                <small class="d-block text-light">Stoka ürün ekleyin</small>
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{{ url_for('items_list') }}" class="btn btn-info btn-modern w-100 h-100 text-decoration-none">
+                                <i class="bi bi-list-ul d-block mb-2" style="font-size: 2rem;"></i>
+                                <span class="fw-bold">Ürün Listesi</span>
+                                <small class="d-block text-light">Tüm ürünleri görüntüle</small>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-secondary btn-modern w-100 h-100" onclick="showLogs()">
+                                <i class="bi bi-journal-text d-block mb-2" style="font-size: 2rem;"></i>
+                                <span class="fw-bold">İşlem Geçmişi</span>
+                                <small class="d-block text-light">Log kayıtlarını incele</small>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    {% if role == 'Admin' %}
+                    <hr class="my-4">
+                        <h6 class="dashboard-stats-title mb-3">
+                            <i class="bi bi-shield-check me-2"></i>
+                            Yönetici İşlemleri
+                        </h6>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <button class="btn btn-outline-primary btn-modern w-100" onclick="userManagement()">
+                                <i class="bi bi-people mb-1"></i><br>
+                                <small>Kullanıcılar</small>
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-outline-primary btn-modern w-100" onclick="shelfManagement()">
+                                <i class="bi bi-bookshelf mb-1"></i><br>
+                                <small>Raf Yönetimi</small>
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-outline-success btn-modern w-100" onclick="createBackup()">
+                                <i class="bi bi-cloud-download mb-1"></i><br>
+                                <small>Yedek Al</small>
+                            </button>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <button class="btn btn-outline-info btn-modern w-100" onclick="showDatabaseBackups()">
+                                <i class="bi bi-database mb-1"></i><br>
+                                <small>Veritabanı</small>
+                            </button>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-lg-8 mb-4">
+            <div class="card fade-in-up" style="animation-delay: 0.5s;">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-eye me-2"></i>
+                        Görüntüleme İşlemleri
+                    </h5>
+                </div>
+                <div class="card-body text-center py-5">
+                    <div class="mb-4">
+                        <i class="bi bi-search display-4 text-muted"></i>
+                    </div>
+                    <h5 class="text-muted mb-3">Sadece Görüntüleme Yetkisi</h5>
+                    <p class="text-muted mb-4">Stok bilgilerini görüntüleyebilir, raporları inceleyebilirsiniz.</p>
+                    <a href="{{ url_for('items_list') }}" class="btn btn-primary btn-modern">
+                        <i class="bi bi-list-ul me-2"></i>
+                        Ürün Listesini Görüntüle
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Recent Items -->
+        <div class="col-lg-4 mb-4">
+            <div class="card fade-in-up" style="animation-delay: 0.6s;">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-clock-history me-2"></i>
+                        Son Eklenen Ürünler
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_items %}
+                    <div class="list-group list-group-flush">
+                        {% for item in recent_items %}
+                        <div class="list-group-item bg-transparent border-0 px-0 py-2">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1 fw-bold">{{ item[0] }}</h6>
+                                    <small class="text-muted">
+                                        <i class="bi bi-geo-alt me-1"></i>{{ item[1] }} | 
+                                        <i class="bi bi-box me-1"></i>{{ item[2] }} adet
+                                    </small>
+                                </div>
+                                <small class="text-muted text-end">
+                                    <div>{{ item[3] }}</div>
+                                    <div>{{ item[4].strftime('%d.%m') }}</div>
+                                </small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-inbox display-4 text-muted mb-3"></i>
+                        <p class="text-muted mb-0">Henüz ürün eklenmemiş</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals will be loaded here -->
+<div id="modalContainer"></div>
+
+<!-- JavaScript dosyalarını önce yükle -->
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/logs.js') }}"></script>
+
+<script>
+    // Moment.js Turkish locale
+    moment.locale('tr');
+    
+    // Dashboard functions
+    function addItemModal() {
+        fetch('/api/add_item_modal')
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('modalContainer').innerHTML = html;
+                showModal('addItemModal');
+            });
+    }
+    
+    function showLogs() {
+        fetch('/api/logs_modal')
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('modalContainer').innerHTML = html;
+                showModal('logsModal');
+            });
+    }
+    
+    function userManagement() {
+        fetch('/api/user_management_modal')
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('modalContainer').innerHTML = html;
+                const modal = showModal('userManagementModal');
+                
+                // Modal açıldığında içeriği yükle
+                const modalElement = document.getElementById('userManagementModal');
+                if (modalElement) {
+                    modalElement.addEventListener('shown.bs.modal', function onShown() {
+                        // Event listener'ı bir kez çalıştır ve kaldır
+                        modalElement.removeEventListener('shown.bs.modal', onShown);
+                        
+                        // İçeriği hemen yükle
+                        fetch('/api/user_management_content')
+                            .then(response => response.text())
+                            .then(content => {
+                                const tbody = document.getElementById('userManagementTableBody');
+                                if (tbody) {
+                                    tbody.innerHTML = content;
+                                    bindUserManagementEvents();
+                                }
+                            })
+                            .catch(error => console.error('Kullanıcı listesi yüklenemedi:', error));
+                    });
+                }
+            });
+    }
+    
+    function shelfManagement() {
+        fetch('/api/shelf_management_modal')
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('modalContainer').innerHTML = html;
+                const modal = showModal('shelfManagementModal');
+                
+                // Modal açıldığında içeriği yükle
+                const modalElement = document.getElementById('shelfManagementModal');
+                if (modalElement) {
+                    modalElement.addEventListener('shown.bs.modal', function onShown() {
+                        // Event listener'ı bir kez çalıştır ve kaldır
+                        modalElement.removeEventListener('shown.bs.modal', onShown);
+                        
+                        // İçeriği hemen yükle
+                        fetch('/api/shelf_management_content')
+                            .then(response => response.text())
+                            .then(content => {
+                                const contentDiv = document.getElementById('shelfManagementContent');
+                                if (contentDiv) {
+                                    contentDiv.innerHTML = content;
+                                    bindShelfManagementEvents();
+                                }
+                            })
+                            .catch(error => console.error('Raf listesi yüklenemedi:', error));
+                    });
+                }
+            });
+    }
+    
+    function createBackup() {
+        if (confirm('Veritabanı yedeği oluşturulsun mu?')) {
+            fetch('/api/create_backup', {method: 'POST'})
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification('Yedek başarıyla oluşturuldu', 'success');
+                    } else {
+                        showNotification('Yedek oluşturulurken hata: ' + data.error, 'error');
+                    }
+                });
+        }
+    }
+    
+    function databaseSettings() {
+        showDatabaseBackups();
+    }
+    
+    function showDatabaseBackups() {
+        fetch('/api/database_backups_modal')
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('modalContainer').innerHTML = html;
+                showModal('databaseBackupsModal');
+            });
+    }
+    
+    function bindUserManagementEvents() {
+        // Kullanıcı silme butonları
+        const deleteButtons = document.querySelectorAll('.delete-user-btn');
+        deleteButtons.forEach(btn => {
+            btn.onclick = function() {
+                const userId = this.getAttribute('data-user-id');
+                const username = this.getAttribute('data-username');
+                
+                if (confirm(`"${username}" kullanıcısını silmek istediğinizden emin misiniz?`)) {
+                    const formData = new FormData();
+                    formData.append('user_id', userId);
+                    formData.append('username', username);
+                    
+                    fetch('/api/delete_user', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            showNotification(data.message || 'Kullanıcı silindi', 'success');
+                            // Sadece modal içeriğini yenile
+                            if (typeof loadUserManagementContent === 'function') {
+                                loadUserManagementContent(1);
+                            }
+                        } else {
+                            showNotification(data.error || 'Silme başarısız', 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Silme hatası:', error);
+                        showNotification('Silme sırasında hata oluştu', 'error');
+                    });
+                }
+            };
+        });
+        
+        // Rol değiştirme select'leri
+        const roleSelects = document.querySelectorAll('.user-role-select');
+        roleSelects.forEach(select => {
+            select.onchange = function() {
+                const userId = this.getAttribute('data-user-id');
+                const newRole = this.value;
+                
+                fetch('/api/change_user_role', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({user_id: userId, role: newRole})
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification('Kullanıcı rolü güncellendi', 'success');
+                    } else {
+                        showNotification(data.error || 'Güncelleme başarısız', 'error');
+                        // Hata durumunda eski değeri geri yükle
+                        this.value = this.getAttribute('data-original-role');
+                    }
+                })
+                .catch(error => {
+                    console.error('Güncelleme hatası:', error);
+                    showNotification('Güncelleme sırasında hata oluştu', 'error');
+                    // Hata durumunda eski değeri geri yükle
+                    this.value = this.getAttribute('data-original-role');
+                });
+            };
+        });
+        
+        // Toplu kullanıcı silme
+        const bulkDeleteBtn = document.getElementById('bulkDeleteUsersBtn');
+        if (bulkDeleteBtn) {
+            bulkDeleteBtn.onclick = function() {
+                const checkboxes = document.querySelectorAll('.user-select-checkbox:checked');
+                if (checkboxes.length === 0) {
+                    showNotification('Silmek için en az bir kullanıcı seçin', 'warning');
+                    return;
+                }
+                if (!confirm('Seçili kullanıcılar silinsin mi?')) return;
+                
+                const userIds = Array.from(checkboxes).map(cb => cb.value);
+                fetch('/api/delete_users_bulk', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({user_ids: userIds})
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification(data.message || 'Kullanıcılar silindi', 'success');
+                        // Sadece modal içeriğini yenile
+                        if (typeof loadUserManagementContent === 'function') {
+                            loadUserManagementContent(1);
+                        }
+                    } else {
+                        showNotification(data.error || 'Silme başarısız', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Silme hatası:', error);
+                    showNotification('Silme sırasında hata oluştu', 'error');
+                });
+            };
+        }
+    }
+    
+    function bindShelfManagementEvents() {
+        // Yeni raf ekleme formu
+        const addShelfForm = document.getElementById('addShelfForm');
+        if (addShelfForm) {
+            addShelfForm.onsubmit = function(e) {
+                e.preventDefault();
+                const formData = new FormData(addShelfForm);
+                
+                fetch('/api/add_shelf', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification('Raf başarıyla eklendi', 'success');
+                        addShelfForm.reset();
+                        // Sadece modal içeriğini yenile
+                        if (typeof loadShelfManagementContent === 'function') {
+                            loadShelfManagementContent();
+                        }
+                    } else {
+                        showNotification(data.error || 'Raf eklenemedi', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Raf ekleme hatası:', error);
+                    showNotification('Raf eklenirken hata oluştu', 'error');
+                });
+            };
+        }
+        
+        // Toplu raf silme
+        const bulkDeleteBtn = document.getElementById('bulkDeleteShelvesBtn');
+        if (bulkDeleteBtn) {
+            bulkDeleteBtn.onclick = function() {
+                const checkboxes = document.querySelectorAll('.shelf-select-checkbox:checked');
+                if (checkboxes.length === 0) {
+                    showNotification('Silmek için en az bir raf seçin', 'warning');
+                    return;
+                }
+                if (!confirm('Seçili raflar silinsin mi?')) return;
+                
+                const shelfCodes = Array.from(checkboxes).map(cb => cb.value);
+                fetch('/api/delete_shelves_bulk', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({shelf_codes: shelfCodes})
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification(data.message || 'Raflar silindi', 'success');
+                        // Sadece modal içeriğini yenile
+                        if (typeof loadShelfManagementContent === 'function') {
+                            loadShelfManagementContent();
+                        }
+                    } else {
+                        showNotification(data.error || 'Silme başarısız', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Silme hatası:', error);
+                    showNotification('Silme sırasında hata oluştu', 'error');
+                });
+            };
+        }
+    }
+</script>
+
+<!-- Moment.js kütüphaneleri -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/locale/tr.min.js"></script>
+
+{% endblock %}

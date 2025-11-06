@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}Giriş Yap - Stok Takip Sistemi{% endblock %}
+
+{% block content %}
+<div class="login-container d-flex align-items-center justify-content-center">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card login-card shadow-lg">
+                    <div class="card-header text-center bg-primary text-white py-4">
+                        <div class="mb-3">
+                            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo" style="height: 96px;">
+                        </div>
+                        <h3 class="mb-0">Stok Takip Sistemi</h3>
+                        <p class="mb-0 mt-2">Güvenli Giriş</p>
+                    </div>
+                    
+                    <div class="card-body p-5">
+                        <form method="POST" id="loginForm">
+                            <div class="mb-4">
+                                <label for="username" class="form-label fw-bold text-dark">
+                                    <i class="bi bi-person me-2"></i>Kullanıcı Adı
+                                </label>
+                                <input type="text" 
+                                       class="form-control form-control-lg" 
+                                       id="username" 
+                                       name="username" 
+                                       required 
+                                       autocomplete="username"
+                                       style="background: white; color: #2c3e50; border: 2px solid #ecf0f1;">
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="password" class="form-label fw-bold text-dark">
+                                    <i class="bi bi-lock me-2"></i>Şifre
+                                </label>
+                                <input type="password" 
+                                       class="form-control form-control-lg" 
+                                       id="password" 
+                                       name="password" 
+                                       required 
+                                       autocomplete="current-password"
+                                       style="background: white; color: #2c3e50; border: 2px solid #ecf0f1;">
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg btn-modern">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i>
+                                    Sisteme Giriş
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="text-center">
+                            <div class="row">
+                                <div class="col-12 mb-3">
+                                    <small class="text-muted">
+                                        <i class="bi bi-shield-check me-1"></i>
+                                        Güvenli bağlantı ile korunmaktadır
+                                    </small>
+                                </div>
+                            </div>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer text-center bg-light py-3">
+                        <small class="text-muted">
+                            <i class="bi bi-building me-1"></i>
+                            Arşiv Stok Takip Sistemi v2.0
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .login-container {
+        background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .login-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><polygon fill="%23ffffff" fill-opacity="0.03" points="0,1000 1000,0 1000,1000"/></svg>');
+        background-size: cover;
+    }
+
+    .login-card {
+        position: relative;
+        z-index: 1;
+        animation: fadeInUp 0.8s ease-out;
+    }
+
+    .form-control:focus {
+        border-color: #3498db !important;
+        box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25) !important;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('loginForm');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        
+        // Focus on username field
+        usernameInput.focus();
+        
+        // Enter key navigation
+        usernameInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                passwordInput.focus();
+            }
+        });
+        
+        // Form submission
+        form.addEventListener('submit', function(e) {
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
+            
+            if (!username || !password) {
+                e.preventDefault();
+                showNotification('Kullanıcı adı ve şifre gereklidir.', 'warning');
+                return;
+            }
+            
+            // Show loading state
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="bi bi-arrow-clockwise me-2"></i>Giriş yapılıyor...';
+            submitBtn.disabled = true;
+            
+            // Re-enable button after 3 seconds (in case of error)
+            setTimeout(() => {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }, 3000);
+        });
+        
+        // Add input animations
+        [usernameInput, passwordInput].forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.classList.add('focused');
+            });
+            
+            input.addEventListener('blur', function() {
+                if (!this.value) {
+                    this.parentElement.classList.remove('focused');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

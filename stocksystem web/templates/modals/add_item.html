@@ -1,0 +1,177 @@
+<!-- Yeni Ürün Ekleme Modal -->
+<div class="modal fade" id="addItemModal" tabindex="-1" aria-labelledby="addItemModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addItemModalLabel">
+                    <i class="bi bi-plus-circle me-2 text-success"></i>
+                    Yeni Ürün Ekle
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <form action="/api/add_item" method="POST" class="ajax-form">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label for="itemName" class="form-label">
+                                <i class="bi bi-box me-1"></i>
+                                Ürün Adı <span class="text-danger">*</span>
+                            </label>
+                <input type="text" 
+                    class="form-control" 
+                    id="itemName" 
+                    name="name" 
+                    required 
+                    maxlength="255"
+                    placeholder="Ürün adı girin..."
+                    autocomplete="off">
+                            <div class="form-text">Benzersiz ve açıklayıcı bir isim girin</div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="itemShelf" class="form-label">
+                                <i class="bi bi-geo-alt me-1"></i>
+                                Raf Konumu <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="itemShelf" name="shelf" required>
+                                <option value="">Raf seçin...</option>
+                                {% for shelf in shelves %}
+                                <option value="{{ shelf }}">{{ shelf }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="col-12">
+                            <label for="itemDescription" class="form-label">
+                                <i class="bi bi-card-text me-1"></i>
+                                Açıklama
+                            </label>
+                            <textarea class="form-control" 
+                                      id="itemDescription" 
+                                      name="description" 
+                                      rows="3"
+                                      placeholder="Ürün açıklaması, özellikler, notlar..."></textarea>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="itemQuantity" class="form-label">
+                                <i class="bi bi-boxes me-1"></i>
+                                Başlangıç Stok Miktarı
+                            </label>
+                            <input type="number" 
+                                   class="form-control" 
+                                   id="itemQuantity" 
+                                   name="quantity" 
+                                   min="0" 
+                                   value="0"
+                                   placeholder="0">
+                            <div class="form-text">İsteğe bağlı - sonradan değiştirilebilir</div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                <i class="bi bi-person me-1"></i>
+                                Ekleyen Kullanıcı
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   value="{{ session.display_name }}" 
+                                   readonly>
+                        </div>
+                    </div>
+                    
+                    <!-- Uyarı bilgisi -->
+                    <div class="alert alert-info mt-3" role="alert">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Bilgi:</strong> Aynı isimde ürün aynı rafta bulunamaz. 
+                        Farklı raflarda aynı isimli ürünler olabilir.
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-2"></i>
+                        İptal
+                    </button>
+                    <button type="submit" class="btn btn-success btn-modern">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Ürünü Ekle
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Modal açıldığında focus
+document.getElementById('addItemModal').addEventListener('shown.bs.modal', function () {
+    document.getElementById('itemName').focus();
+});
+
+// Form validation and submission prevention
+document.querySelector('#addItemModal form').addEventListener('submit', function(e) {
+    const name = document.getElementById('itemName').value.trim();
+    const shelf = document.getElementById('itemShelf').value;
+    
+    // Check if form is already being submitted
+    if (this.dataset.submitting === 'true') {
+        e.preventDefault();
+        return;
+    }
+    
+    if (!name) {
+        e.preventDefault();
+        showNotification('Ürün adı gereklidir', 'warning');
+        document.getElementById('itemName').focus();
+        return;
+    }
+    
+    if (!shelf) {
+        e.preventDefault();
+        showNotification('Raf seçimi gereklidir', 'warning');
+        document.getElementById('itemShelf').focus();
+        return;
+    }
+    
+    // Mark form as being submitted
+    this.dataset.submitting = 'true';
+    
+    // Reset submission flag after a delay (in case of errors)
+    setTimeout(() => {
+        this.dataset.submitting = 'false';
+    }, 3000);
+});
+
+// Reset submission flag when modal is closed or opened
+document.getElementById('addItemModal').addEventListener('hidden.bs.modal', function () {
+    const form = this.querySelector('form');
+    if (form) {
+        form.dataset.submitting = 'false';
+        form.reset();
+    }
+});
+
+document.getElementById('addItemModal').addEventListener('shown.bs.modal', function () {
+    const form = this.querySelector('form');
+    if (form) {
+        form.dataset.submitting = 'false';
+    }
+});
+
+// Enter tuşu ile form gönderimi
+document.getElementById('itemName').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('itemShelf').focus();
+    }
+});
+
+document.getElementById('itemShelf').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('itemDescription').focus();
+    }
+});
+</script>

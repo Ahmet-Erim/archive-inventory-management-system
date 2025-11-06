@@ -1,0 +1,692 @@
+/* Excel tarzı koyu tema, tamamen özel tablo */
+.custom-excel-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #23272e;
+    color: #f1f1f1;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+    font-size: 1rem;
+    margin-bottom: 0;
+}
+.custom-excel-table th, .custom-excel-table td {
+    border-right: 1px solid #353b48;
+    border-bottom: 1px solid #353b48;
+    padding: 10px 14px;
+    background: #23272e;
+    color: #f1f1f1;
+    font-weight: 400;
+    vertical-align: middle;
+    transition: background 0.2s;
+    position: relative;
+}
+.custom-excel-table th {
+    background: #2d323c;
+    font-weight: 600;
+    color: #e1e1e1;
+    border-top: 2px solid #3a4050;
+    text-align: left;
+}
+.custom-excel-table tr {
+    background: #23272e;
+}
+.custom-excel-table tbody tr:nth-child(even) {
+    background: #262b33;
+}
+.custom-excel-table th:last-child, .custom-excel-table td:last-child {
+    border-right: none;
+}
+.custom-excel-table thead tr {
+    border-top: 2px solid #3a4050;
+}
+.custom-excel-table tbody tr:hover {
+    background: #313743;
+}
+.custom-excel-table td, .custom-excel-table th {
+    min-width: 60px;
+}
+.custom-excel-table .resize-handle {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 8px;
+    height: 100%;
+    cursor: col-resize;
+    z-index: 20;
+    background: #444;
+    opacity: 0.5;
+    border-radius: 2px;
+    transition: background 0.2s, opacity 0.2s;
+    display: block;
+}
+.custom-excel-table .resize-handle:hover {
+    background: #9b59b6;
+    opacity: 1;
+}
+.custom-excel-table th.resizable-col {
+    position: relative;
+    min-width: 60px;
+    padding-right: 8px;
+}
+/* Excel tarzı sütun genişliği ayarlama handle'ı */
+.excel-dark-table th .resize-handle {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 12px;
+    height: 100%;
+    cursor: col-resize;
+    z-index: 20;
+    background: transparent;
+    transition: background 0.2s;
+    border-radius: 2px;
+    display: block;
+}
+.excel-dark-table th .resize-handle:hover {
+    background: #9b59b6;
+}
+.excel-dark-table th.resizable-col {
+    position: relative;
+    min-width: 60px;
+    padding-right: 8px;
+}
+.excel-dark-table th .th-content {
+    display: inline-block;
+    vertical-align: middle;
+    pointer-events: none;
+}
+/* Excel tarzı koyu tema modern tablo */
+.excel-dark-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #23272e;
+    color: #f1f1f1;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+    font-size: 1rem;
+}
+.excel-dark-table th, .excel-dark-table td {
+    border-right: 1px solid #353b48;
+    border-bottom: 1px solid #353b48;
+    padding: 10px 14px;
+    background: #23272e;
+    color: #f1f1f1;
+    font-weight: 400;
+    vertical-align: middle;
+    transition: background 0.2s;
+}
+.excel-dark-table th {
+    background: #2d323c;
+    font-weight: 600;
+    color: #e1e1e1;
+    border-top: 2px solid #3a4050;
+    text-align: left;
+}
+.excel-dark-table tr {
+    background: #23272e;
+}
+.excel-dark-table tbody tr:nth-child(even) {
+    background: #262b33;
+}
+.excel-dark-table th:last-child, .excel-dark-table td:last-child {
+    border-right: none;
+}
+.excel-dark-table thead tr {
+    border-top: 2px solid #3a4050;
+}
+.excel-dark-table tbody tr:hover {
+    background: #313743;
+}
+.excel-dark-table td, .excel-dark-table th {
+    min-width: 60px;
+}
+.excel-dark-table .badge {
+    background: #353b48;
+    color: #fff;
+    font-size: 0.95em;
+    border-radius: 6px;
+    padding: 4px 10px;
+}
+.excel-dark-table .btn-group .btn {
+    border-radius: 6px;
+    font-size: 0.95em;
+    padding: 4px 10px;
+}
+.excel-dark-table .btn-delete-custom {
+    background: #e74c3c;
+    color: #fff;
+    border: none;
+}
+.excel-dark-table .btn-delete-custom:hover {
+    background: #c0392b;
+    color: #fff;
+}
+.resize-svg-bar {
+    display: inline-flex;
+    align-items: center;
+    height: 100%;
+    min-height: 24px;
+    max-height: 36px;
+    margin-left: 2px;
+    cursor: col-resize;
+    user-select: none;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+}
+.resize-svg-bar:hover {
+    opacity: 1;
+}
+.resize-svg-bar svg {
+    display: block;
+    height: 70%;
+    min-height: 18px;
+    max-height: 28px;
+}
+.resize-svg-bar svg rect {
+    transition: fill 0.2s;
+}
+.resize-svg-bar:hover svg rect {
+    fill: #7c3bbf;
+}
+/* Excel tarzı tablo: beyaz zemin, gri çizgi, koyu yazı, sade hover */
+.table-dark th, .table-dark td {
+    border-right: 1px solid #d0d7de !important;
+    border-bottom: 1px solid #d0d7de !important;
+    background: #fff !important;
+    color: #222 !important;
+    font-weight: 400;
+    box-shadow: none !important;
+}
+.table-dark th {
+    background: #f6f8fa !important;
+    font-weight: 600;
+    color: #222 !important;
+    border-top: 1.5px solid #d0d7de !important;
+}
+.table-dark tr {
+    background: #fff !important;
+}
+.table-dark tbody tr:nth-child(even) {
+    background: #f6f8fa !important;
+}
+.table-dark th:last-child, .table-dark td:last-child {
+    border-right: none !important;
+}
+.table-dark thead tr {
+    border-top: 2px solid #d0d7de !important;
+}
+.table-dark tbody tr:hover {
+    background: #f0f3f6 !important;
+}
+.table-dark {
+    border: 1.5px solid #d0d7de !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+/* Tablo genişliği sütunlara göre büyüsün */
+.table-responsive > table {
+    min-width: max-content;
+}
+/* Tablo yatayda taşarsa scrollbar göster */
+.table-responsive {
+    overflow-x: auto !important;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+}
+.table-responsive::-webkit-scrollbar {
+    height: 12px;
+}
+.table-responsive::-webkit-scrollbar-thumb {
+    background: #9b59b6;
+    border-radius: 6px;
+}
+.table-responsive::-webkit-scrollbar-track {
+    background: #222;
+}
+/* SVG ile Excel tarzı sürükleme çizgisi */
+.resize-svg-bar {
+    display: inline-block;
+    cursor: col-resize;
+    margin-left: 2px;
+    user-select: none;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+}
+.resize-svg-bar:hover {
+    opacity: 1;
+}
+.resize-svg-bar svg rect {
+    transition: fill 0.2s;
+}
+.resize-svg-bar:hover svg rect {
+    fill: #fff;
+}
+/* Excel tarzı sürükleme çizgisi */
+.resizable-col {
+    position: relative;
+}
+.resizable-col .resize-bar {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    background: #9b59b6;
+    opacity: 0.5;
+    cursor: col-resize;
+    z-index: 30;
+    border-radius: 2px;
+    transition: background 0.2s, opacity 0.2s;
+}
+.resizable-col .resize-bar:hover {
+    background: #fff;
+    opacity: 1;
+}
+/* Son eklenen ürünlerde ürün adı, raf ve kullanıcı için beyaz renk */
+.dashboard-recent-white {
+    color: #fff !important;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.18);
+}
+/* Dashboard istatistik başlıkları ve yönetici işlemleri için beyaz renk */
+.dashboard-stats-title {
+    color: #fff !important;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.18);
+}
+/* Dashboard tarih bilgisi için okunabilir renk */
+.dashboard-date-info {
+    color: #e0e6ed !important;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.18);
+}
+/* Dashboard hoş geldiniz ve açıklama yazısı için okunabilir renk */
+.dashboard-welcome-text,
+.dashboard-welcome-desc {
+    color: #e0e6ed !important;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.18);
+}
+/* Log değişiklik sütunu için ürünle aynı font ve renk */
+.log-change-info {
+    color: #fff;
+    font-weight: 600;
+    font-family: inherit;
+    letter-spacing: 0.01em;
+}
+/* Kullanıcı yönetimi tablosu sağ boşluğunu kaldır */
+#userManagementModal .modal-body .table-responsive,
+#userManagementModal .modal-body table {
+    width: 100% !important;
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+}
+/* 
+ * Stok Takip Sistemi - Ana CSS Dosyası
+ * Modern dark tema ve responsive tasarım
+ */
+
+/* Dark tema renk paleti */
+:root {
+    --primary-color: #2c3e50;
+    --secondary-color: #34495e;
+    --success-color: #27ae60;
+    --danger-color: #e74c3c;
+    --warning-color: #f39c12;
+    --info-color: #3498db;
+    --light-color: #ecf0f1;
+    --dark-color: #1e1e1e;
+    --text-color: #ffffff;
+    --border-color: #34495e;
+    --shadow-color: rgba(0, 0, 0, 0.2);
+}
+
+/* Genel stil ayarları */
+body {
+    background: linear-gradient(135deg, var(--dark-color) 0%, var(--primary-color) 100%);
+    color: var(--text-color);
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Kart bileşenleri */
+.card {
+    background: rgba(44, 62, 80, 0.9);
+    border: 1px solid var(--border-color);
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+    border-radius: 12px;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px var(--shadow-color);
+}
+
+.card-header {
+    background: rgba(52, 73, 94, 0.9);
+    border-bottom: 1px solid var(--border-color);
+    border-radius: 12px 12px 0 0 !important;
+}
+
+/* Modern butonlar */
+.btn-modern {
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border: none;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-modern::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    transform: translate(-50%, -50%);
+}
+
+.btn-modern:hover::before {
+    width: 100%;
+    height: 100%;
+}
+
+.btn-modern:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px var(--shadow-color);
+}
+
+/* Form kontrolleri */
+.form-control, .form-select {
+    background: rgba(52, 73, 94, 0.8);
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    background: rgba(52, 73, 94, 0.9);
+    border-color: var(--info-color);
+    box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+    color: var(--text-color);
+}
+
+.form-control::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+
+/* İstatistik kartları */
+.stats-card {
+    background: linear-gradient(135deg, rgba(52, 152, 219, 0.1) 0%, rgba(155, 89, 182, 0.1) 100%);
+    border: 1px solid rgba(52, 152, 219, 0.2);
+    transition: all 0.3s ease;
+}
+
+.stats-card:hover {
+    background: linear-gradient(135deg, rgba(52, 152, 219, 0.2) 0%, rgba(155, 89, 182, 0.2) 100%);
+    border-color: rgba(52, 152, 219, 0.4);
+}
+
+/* Alert stilleri */
+.alert {
+    border: none;
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+    font-weight: 500;
+}
+
+/* Navbar stilleri */
+.navbar {
+    background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(52, 73, 94, 0.3);
+    box-shadow: 0 2px 10px var(--shadow-color);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+.nav-link {
+    color: rgba(255, 255, 255, 0.8) !important;
+    transition: all 0.3s ease;
+    border-radius: 6px;
+    margin: 0 2px;
+    font-weight: 500;
+}
+
+.nav-link:hover, .nav-link.active {
+    color: white !important;
+    background: rgba(52, 152, 219, 0.2);
+    transform: translateY(-1px);
+}
+
+/* Dropdown menü */
+.dropdown-menu-dark {
+    background: rgba(44, 62, 80, 0.95);
+    border: 1px solid var(--border-color);
+    backdrop-filter: blur(10px);
+    border-radius: 10px;
+    box-shadow: 0 8px 25px var(--shadow-color);
+}
+
+.dropdown-item {
+    transition: all 0.3s ease;
+    border-radius: 6px;
+    margin: 2px 6px;
+}
+
+.dropdown-item:hover {
+    background: rgba(52, 152, 219, 0.2);
+    transform: translateX(5px);
+}
+
+/* Pagination */
+.pagination .page-link {
+    background: rgba(44, 62, 80, 0.8);
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    border-radius: 8px;
+    margin: 0 2px;
+    transition: all 0.3s ease;
+}
+
+.pagination .page-link:hover {
+    background: var(--info-color);
+    border-color: var(--info-color);
+    color: white;
+    transform: translateY(-1px);
+}
+
+.pagination .page-item.active .page-link {
+    background: var(--info-color);
+    border-color: var(--info-color);
+}
+
+/* Modal stilleri */
+.modal-content {
+    background: rgba(44, 62, 80, 0.95);
+    border: 1px solid var(--border-color);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modal-footer {
+    border-top: 1px solid var(--border-color);
+}
+
+/* Animasyonlar */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in-up {
+    animation: none !important;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.pulse {
+    animation: pulse 2s infinite;
+}
+
+/* Loading spinner */
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(44, 62, 80, 0.3);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(52, 73, 94, 0.8);
+    border-radius: 5px;
+    transition: all 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(52, 73, 94, 1);
+}
+
+/* Responsive tasarım */
+@media (max-width: 768px) {
+    .btn-modern {
+        padding: 10px 16px;
+        font-size: 0.875rem;
+    }
+    
+    .card {
+        margin-bottom: 1rem;
+    }
+    
+    .table-responsive {
+        border-radius: 12px;
+    }
+    
+    .stats-card .display-4 {
+        font-size: 2rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .container-fluid {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+    
+    .btn-group-sm .btn {
+        padding: 4px 8px;
+        font-size: 0.75rem;
+    }
+    
+    .navbar-brand {
+        font-size: 1.2rem;
+    }
+}
+
+/* Özel utility classes */
+.text-shadow {
+    text-shadow: 0 1px 3px var(--shadow-color);
+}
+
+.box-shadow {
+    box-shadow: 0 4px 15px var(--shadow-color);
+}
+
+.border-glow {
+    border: 1px solid var(--info-color);
+    box-shadow: 0 0 10px rgba(52, 152, 219, 0.3);
+}
+
+/* Ürün silme butonu için özel renk (ör: mor) */
+.btn-delete-custom {
+    background: rgba(155, 89, 182, 0.15) !important;
+    border: 2px solid #9b59b6 !important;
+    color: #9b59b6 !important;
+    box-shadow: 0 0 6px 2px rgba(155, 89, 182, 0.18);
+    z-index: 2;
+    position: relative;
+    transition: all 0.2s;
+}
+.btn-delete-custom:hover, .btn-delete-custom:focus {
+    background: #9b59b6 !important;
+    color: #fff !important;
+    border-color: #6c3483 !important;
+    box-shadow: 0 0 12px 4px rgba(155, 89, 182, 0.28);
+}
+
+/* Toast notifications */
+.toast-container {
+    z-index: 9999;
+}
+
+.toast {
+    background: rgba(44, 62, 80, 0.95);
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    backdrop-filter: blur(10px);
+}
+
+/* Print stilleri */
+@media print {
+    body {
+        background: white !important;
+        color: black !important;
+    }
+    
+    .navbar, .btn, .pagination {
+        display: none !important;
+    }
+    
+    .card {
+        background: white !important;
+        border: 1px solid black !important;
+        box-shadow: none !important;
+    }
+}

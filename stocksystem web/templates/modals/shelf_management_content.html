@@ -1,0 +1,32 @@
+<!-- Raf Yönetimi İçerik (AJAX ile yüklenir) -->
+<div class="row">
+  <div class="col-md-8">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="mb-0">Raflar</h6>
+  <button id="bulkDeleteShelvesBtn" class="btn btn-danger btn-sm px-3" type="button">
+        <i class="bi bi-trash"></i> Seçili Rafları Sil
+      </button>
+    </div>
+    <div class="d-flex flex-wrap gap-3">
+      {% for shelf in shelves %}
+      <div class="card bg-dark text-light border-secondary" style="min-width: 100px; max-width: 120px; flex: 1 1 100px;">
+        <div class="card-body d-flex flex-column align-items-center justify-content-center p-1">
+          <input type="checkbox" class="form-check-input shelf-select-checkbox mb-2" value="{{ shelf }}">
+          <div class="fw-bold fs-5">{{ shelf }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-md-4">
+  <h6 class="mb-3">Yeni Raf Ekle</h6>
+  <form id="addShelfForm" action="/api/add_shelf" method="POST" autocomplete="off" class="ajax-form">
+      <div class="mb-2">
+        <label class="form-label">Raf Kodu</label>
+        <input type="text" class="form-control" name="code" required maxlength="10">
+      </div>
+      <button type="submit" class="btn btn-success w-100">Ekle</button>
+    </form>
+  </div>
+</div>
+

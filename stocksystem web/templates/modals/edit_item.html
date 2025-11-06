@@ -1,0 +1,201 @@
+<!-- Ürün Düzenleme Modal -->
+<div class="modal fade" id="editItemModal" tabindex="-1" aria-labelledby="editItemModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editItemModalLabel">
+                    <i class="bi bi-pencil-square me-2 text-primary"></i>
+                    Ürün Düzenle - {{ item[1] }}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <form action="/api/edit_item/{{ item[0] }}" method="POST" class="ajax-form">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label for="editItemName" class="form-label">
+                                <i class="bi bi-box me-1"></i>
+                                Ürün Adı <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="editItemName" 
+                                   name="name" 
+                                   required 
+                                   maxlength="255"
+                                   value="{{ item[1] }}"
+                                   autocomplete="off">
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="editItemShelf" class="form-label">
+                                <i class="bi bi-geo-alt me-1"></i>
+                                Raf Konumu <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="editItemShelf" name="shelf" required>
+                                {% for shelf in shelves %}
+                                <option value="{{ shelf }}" {% if shelf == item[2] %}selected{% endif %}>{{ shelf }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="col-12">
+                            <label for="editItemDescription" class="form-label">
+                                <i class="bi bi-card-text me-1"></i>
+                                Açıklama
+                            </label>
+                            <textarea class="form-control" 
+                                      id="editItemDescription" 
+                                      name="description" 
+                                      rows="3">{{ item[3] or '' }}</textarea>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="editItemQuantity" class="form-label">
+                                <i class="bi bi-boxes me-1"></i>
+                                Stok Miktarı
+                            </label>
+                            <div class="input-group">
+                                <button class="btn btn-outline-danger" type="button" onclick="decreaseQuantity()">
+                                    <i class="bi bi-dash"></i>
+                                </button>
+                                <input type="number" 
+                                       class="form-control text-center" 
+                                       id="editItemQuantity" 
+                                       name="quantity" 
+                                       min="0" 
+                                       value="{{ item[4] }}">
+                                <button class="btn btn-outline-success" type="button" onclick="increaseQuantity()">
+                                    <i class="bi bi-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                    </div>
+                    
+                    <!-- Hızlı Stok İşlemleri -->
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <h6 class="text-muted mb-3">
+                                <i class="bi bi-lightning me-2"></i>
+                                Hızlı Stok İşlemleri
+                            </h6>
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-outline-info btn-sm" onclick="setQuantity(0)">
+                                    Sıfırla
+                                </button>
+                                <button type="button" class="btn btn-outline-warning btn-sm" onclick="adjustQuantity(-10)">
+                                    -10
+                                </button>
+                                <button type="button" class="btn btn-outline-warning btn-sm" onclick="adjustQuantity(-5)">
+                                    -5
+                                </button>
+                                <button type="button" class="btn btn-outline-success btn-sm" onclick="adjustQuantity(5)">
+                                    +5
+                                </button>
+                                <button type="button" class="btn btn-outline-success btn-sm" onclick="adjustQuantity(10)">
+                                    +10
+                                </button>
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="setQuantity(100)">
+                                    100'e Set
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Uyarı bilgisi -->
+                    <div class="alert alert-warning mt-3" role="alert">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Dikkat:</strong> Ürün bilgilerini değiştirmek sistem kayıtlarına işlenecektir.
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-2"></i>
+                        İptal
+                    </button>
+                    <button type="submit" class="btn btn-primary btn-modern">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Değişiklikleri Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Modal açıldığında focus
+document.getElementById('editItemModal').addEventListener('shown.bs.modal', function () {
+    document.getElementById('editItemName').focus();
+    document.getElementById('editItemName').select();
+});
+
+// Stok miktarı kontrol fonksiyonları
+function increaseQuantity() {
+    const input = document.getElementById('editItemQuantity');
+    input.value = parseInt(input.value || 0) + 1;
+}
+
+function decreaseQuantity() {
+    const input = document.getElementById('editItemQuantity');
+    const newValue = parseInt(input.value || 0) - 1;
+    input.value = Math.max(0, newValue);
+}
+
+function adjustQuantity(amount) {
+    const input = document.getElementById('editItemQuantity');
+    const newValue = parseInt(input.value || 0) + amount;
+    input.value = Math.max(0, newValue);
+}
+
+function setQuantity(value) {
+    document.getElementById('editItemQuantity').value = value;
+}
+
+// Form validation
+document.querySelector('#editItemModal form').addEventListener('submit', function(e) {
+    const name = document.getElementById('editItemName').value.trim();
+    const shelf = document.getElementById('editItemShelf').value;
+    const quantity = parseInt(document.getElementById('editItemQuantity').value || 0);
+    
+    if (!name) {
+        e.preventDefault();
+        showNotification('Ürün adı gereklidir', 'warning');
+        document.getElementById('editItemName').focus();
+        return;
+    }
+    
+    if (!shelf) {
+        e.preventDefault();
+        showNotification('Raf seçimi gereklidir', 'warning');
+        document.getElementById('editItemShelf').focus();
+        return;
+    }
+    
+    if (quantity < 0) {
+        e.preventDefault();
+        showNotification('Stok miktarı negatif olamaz', 'warning');
+        document.getElementById('editItemQuantity').focus();
+        return;
+    }
+});
+
+// Enter tuşu ile navigation
+document.getElementById('editItemName').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('editItemShelf').focus();
+    }
+});
+
+// Quantity input için sayısal kontrol
+document.getElementById('editItemQuantity').addEventListener('input', function(e) {
+    let value = parseInt(e.target.value);
+    if (isNaN(value) || value < 0) {
+        e.target.value = 0;
+    }
+});
+</script>

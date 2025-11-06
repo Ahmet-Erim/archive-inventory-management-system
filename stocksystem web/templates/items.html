@@ -1,0 +1,540 @@
+{% extends "base.html" %}
+
+{% block title %}Ürün Listesi - Stok Takip Sistemi{% endblock %}
+
+{% block content %}
+<style>
+/* Excel tarzı tablo görünümü */
+.excel-dark-table {
+    border-collapse: collapse !important;
+    width: 100%;
+    table-layout: fixed;
+}
+
+.excel-dark-table th,
+.excel-dark-table td {
+    border: 1px solid #444; /* gri çizgiler */
+    padding: 6px;
+    vertical-align: middle;
+}
+
+/* Sürükleme tutamacı */
+.resize-handle {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 6px;
+    height: 100%;
+    cursor: col-resize;
+    background-color: transparent;
+    z-index: 10;
+    user-select: none;
+}
+.resize-handle:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+</style>
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card fade-in-up">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h1 class="display-6 mb-2">
+                                <i class="bi bi-list-ul me-3 text-primary"></i>
+                                Ürün Listesi
+                            </h1>
+                            <p class="dashboard-recent-white mb-0">
+                                Toplam {{ total_items }} ürün bulundu
+                            </p>
+                        </div>
+                        <div class="col-md-6 text-end d-flex justify-content-end align-items-center gap-2">
+                            {% if role in ['Admin', 'Görevli'] %}
+                            <button class="btn btn-primary btn-modern me-2" onclick="addItemModal()">
+                                <i class="bi bi-plus-circle me-2"></i>
+                                Yeni Ürün Ekle
+                            </button>
+                            <button class="btn btn-success btn-modern me-2" onclick="exportData()">
+                                <i class="bi bi-download me-2"></i>
+                                Excel'e Aktar
+                            </button>
+                            <form id="importExcelForm" enctype="multipart/form-data" style="display:inline-block;">
+                                <label for="importExcelInput" class="btn btn-warning btn-modern me-2 mb-0">
+                                    <i class="bi bi-upload me-2"></i>
+                                    Excel'den Yükle
+                                </label>
+                                <input type="file" id="importExcelInput" name="file" accept=".xlsx,.xls" style="display:none;" onchange="importExcelFile()">
+                            </form>
+<script>
+function importExcelFile() {
+    const input = document.getElementById('importExcelInput');
+    if (!input.files.length) return;
+    const formData = new FormData();
+    formData.append('file', input.files[0]);
+    fetch('/import_items_excel', {
+        method: 'POST',
+        body: formData
+    })
+    .then(resp => resp.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Excel dosyasından ürünler başarıyla yüklendi', 'success');
+            if (window.stockManager && typeof window.stockManager.performSearch === 'function') {
+                window.stockManager.performSearch(document.getElementById('search')?.value || '');
+            } else {
+                window.location.reload();
+            }
+        } else {
+            showNotification(data.message || 'Yükleme başarısız', 'error');
+        }
+    })
+    .catch(() => showNotification('Yükleme sırasında hata oluştu', 'error'));
+    input.value = '';
+}
+</script>
+                            {% if role == 'Admin' %}
+                            <div class="dropdown">
+                                <button class="btn btn-dark btn-modern dropdown-toggle" type="button" id="yonetimDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-shield-check me-1"></i> Yönetim
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="yonetimDropdown">
+                                    <li><a class="dropdown-item" href="#" onclick="userManagement()"><i class="bi bi-people me-2"></i>Kullanıcı Yönetimi</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="shelfManagement()"><i class="bi bi-bookshelf me-2"></i>Raf Yönetimi</a></li>
+                                </ul>
+                            </div>
+                            {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter Panel -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card fade-in-up" style="animation-delay: 0.1s;">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-funnel me-2"></i>
+                        Arama ve Filtreleme
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="GET" id="filterForm">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="search" class="form-label">
+                                    <i class="bi bi-search me-1"></i>
+                                    Ürün Ara
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="search" 
+                                       name="search" 
+                                       value="{{ search }}"
+                                       placeholder="Ürün adı veya açıklama..."
+                                       autocomplete="off">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="shelf" class="form-label">
+                                    <i class="bi bi-geo-alt me-1"></i>
+                                    Raf Seçimi
+                                </label>
+                                <select class="form-select" id="shelf" name="shelf">
+                                    <option value="Tümü" {% if shelf_filter == 'Tümü' %}selected{% endif %}>Tümü</option>
+                                    {% for shelf in shelves %}
+                                    <option value="{{ shelf }}" {% if shelf_filter == shelf %}selected{% endif %}>{{ shelf }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="stock" class="form-label">
+                                    <i class="bi bi-boxes me-1"></i>
+                                    Stok Durumu
+                                </label>
+                                <select class="form-select" id="stock" name="stock">
+                                    <option value="Tümü" {% if stock_filter == 'Tümü' %}selected{% endif %}>Tümü</option>
+                                    <option value="Stokta Var" {% if stock_filter == 'Stokta Var' %}selected{% endif %}>Stokta Var (6+)</option>
+                                    <option value="Az Stok" {% if stock_filter == 'Az Stok' %}selected{% endif %}>Az Stok (1-5)</option>
+                                    <option value="Tükendi" {% if stock_filter == 'Tükendi' %}selected{% endif %}>Tükendi (0)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="added_by" class="form-label">
+                                    <i class="bi bi-person me-1"></i>
+                                    Ekleyen Kişi
+                                </label>
+                                <select class="form-select" id="added_by" name="added_by">
+                                    <option value="Tümü" {% if added_by_filter == 'Tümü' %}selected{% endif %}>Tümü</option>
+                                    {% for user in added_by_list %}
+                                    <option value="{{ user }}" {% if added_by_filter == user %}selected{% endif %}>{{ user }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <div class="btn-group w-100" role="group">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                    <a href="{{ url_for('items_list') }}" class="btn btn-outline-secondary">
+                                        <i class="bi bi-arrow-clockwise"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Items Table -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card fade-in-up" style="animation-delay: 0.2s;">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-table me-2"></i>
+                        Ürün Tablosu
+                    </h5>
+                    <div class="d-flex align-items-center">
+                        {% if role in ['Admin', 'Görevli'] %}
+                        <div class="form-check form-switch me-3">
+                            <input class="form-check-input" type="checkbox" id="bulkSelect" onchange="toggleBulkSelect()">
+                            <label class="form-check-label" for="bulkSelect">
+                                Çoklu Seçim
+                            </label>
+                        </div>
+                        {% endif %}
+                        <span class="badge bg-info">{{ total_items }} ürün</span>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div id="itemsTableContainer">
+                    {% if items %}
+                    <div style="width:100vw;overflow-x:auto;">
+                        <div class="table-responsive" style="min-width:100%;overflow-x:unset;">
+                            <table class="table excel-dark-table mb-0" id="itemsTable">
+                <thead>
+                    <tr>
+                        {% if role in ['Admin', 'Görevli'] %}
+                        <th width="40" class="bulk-select-header" style="display: none;">
+                            <input type="checkbox" id="selectAll" onchange="selectAllItems()">
+                        </th>
+                        {% endif %}
+                        <th width="80" class="text-center resizable-col" style="position: relative;">
+                            ID
+                            <div class="resize-handle"></div>
+                        </th>
+                        <th class="resizable-col" style="position: relative;">
+                            Ürün Adı
+                            <div class="resize-handle"></div>
+                        </th>
+                        <th width="100" class="text-center resizable-col" style="position: relative;">
+                            Raf
+                            <div class="resize-handle"></div>
+                        </th>
+                        <th class="resizable-col" style="position: relative;">
+                            Açıklama
+                            <div class="resize-handle"></div>
+                        </th>
+                        <th width="120" class="text-center resizable-col" style="position: relative;">
+                            Stok
+                            <div class="resize-handle"></div>
+                        </th>
+                        <th width="140" class="text-center resizable-col" style="position: relative;">
+                            Ekleyen
+                            <div class="resize-handle"></div>
+                        </th>
+                        {% if role in ['Admin', 'Görevli'] %}
+                        <th width="200" class="text-center resizable-col" style="position: relative;">
+                            İşlemler
+                            <div class="resize-handle"></div>
+                        </th>
+                        {% endif %}
+                    </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in items %}
+                                {% set stock = item[4] %}
+                                <tr data-item-id="{{ item[0] }}">
+                                    {% set bg = '#243a49' %} {# Varsayılan: even/odd row gibi koyu gri #}
+                                    {% if stock == 0 %}
+                                        {% set bg = '#dc3545' %} {# Sıfır stok: koyu kırmızı #}
+                                    {% elif stock <= 5 %}
+                                        {% set bg = '#d4844a' %} {# Az stok: turuncu #}
+                                    {% endif %}
+                                    {% if role in ['Admin', 'Görevli'] %}
+                                    <td class="bulk-select-cell" style="display: none; background-color: {{ bg }} !important;">
+                                        <input type="checkbox" class="item-checkbox" value="{{ item[0] }}">
+                                    </td>
+                                    {% endif %}
+                                    <td class="text-center" style="background-color: {{ bg }} !important;">
+                                        <span class="badge bg-secondary">{{ item[0] }}</span>
+                                    </td>
+                                    <td style="background-color: {{ bg }} !important;">
+                                        <strong>{{ item[1] }}</strong>
+                                    </td>
+                                    <td class="text-center" style="background-color: {{ bg }} !important;">
+                                        <span class="badge bg-info">{{ item[2] }}</span>
+                                    </td>
+                                    <td style="background-color: {{ bg }} !important;">
+                                        <span class="text-truncate d-inline-block" style="max-width: 300px;" title="{{ item[3] or '' }}">
+                                            {{ (item[3] or '')[:50] }}{% if (item[3] or '')|length > 50 %}...{% endif %}
+                                        </span>
+                                    </td>
+                                    <td class="text-center item-quantity" style="background-color: {{ bg }} !important;">
+                                        <span class="badge bg-dark text-light fs-6">
+                                            {{ stock }}
+                                        </span>
+                                    </td>
+                                    <td class="text-center" style="background-color: {{ bg }} !important;">
+                                        <span class="fw-bold text-primary">{{ item[5] or 'Bilinmeyen' }}</span>
+                                    </td>
+                                    {% if role in ['Admin', 'Görevli'] %}
+                                    <td class="text-center" style="background-color: {{ bg }} !important;">
+                                        <div class="btn-group btn-group-sm" role="group">
+                        <button class="btn btn-outline-primary" 
+                            onclick="editItem('{{ item[0] }}')" 
+                            title="Düzenle">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                        <button class="btn btn-outline-success" 
+                            onclick="increaseStock('{{ item[0] }}')" 
+                            title="Stok Arttır">
+                                                <i class="bi bi-plus"></i>
+                                            </button>
+                        <button class="btn btn-outline-warning" 
+                            onclick="decreaseStock('{{ item[0] }}')" 
+                            title="Stok Azalt">
+                                                <i class="bi bi-dash"></i>
+                                            </button>
+                            <button class="btn btn-delete-custom" 
+                                onclick="deleteItem('{{ item[0] }}', '{{ item[1] }}')" 
+                                title="Sil">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                                        </div>
+                                    </td>
+                                    {% endif %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox display-4 text-muted mb-3"></i>
+                        <h5 class="text-muted">Ürün bulunamadı</h5>
+                        <p class="text-muted">Arama kriterlerinizi değiştirerek tekrar deneyin.</p>
+                        {% if role in ['Admin', 'Görevli'] %}
+                        <button class="btn btn-primary btn-modern mt-3" onclick="addItemModal()">
+                            <i class="bi bi-plus-circle me-2"></i>
+                            İlk Ürünü Ekle
+                        </button>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card fade-in-up" style="animation-delay: 0.3s;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-muted">
+                                Sayfa {{ page }} / {{ total_pages }} 
+                                ({{ total_items }} ürün)
+                            </span>
+                        </div>
+                        
+                        <nav aria-label="Sayfa navigasyonu">
+                            <ul class="pagination mb-0">
+                                <!-- First Page -->
+                                {% if page > 1 %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('items_list', page=1, search=search, shelf=shelf_filter, stock=stock_filter) }}">
+                                        <i class="bi bi-chevron-double-left"></i>
+                                    </a>
+                                </li>
+                                {% endif %}
+                                
+                                <!-- Previous Page -->
+                                {% if page > 1 %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('items_list', page=page-1, search=search, shelf=shelf_filter, stock=stock_filter) }}">
+                                        <i class="bi bi-chevron-left"></i>
+                                    </a>
+                                </li>
+                                {% endif %}
+                                
+                                <!-- Page Numbers -->
+                                {% for p in range([1, page-2]|max, [total_pages, page+2]|min + 1) %}
+                                    {% if p == page %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ p }}</span>
+                                    </li>
+                                    {% else %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('items_list', page=p, search=search, shelf=shelf_filter, stock=stock_filter) }}">{{ p }}</a>
+                                    </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                <!-- Next Page -->
+                                {% if page < total_pages %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('items_list', page=page+1, search=search, shelf=shelf_filter, stock=stock_filter) }}">
+                                        <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                </li>
+                                {% endif %}
+                                
+                                <!-- Last Page -->
+                                {% if page < total_pages %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('items_list', page=total_pages, search=search, shelf=shelf_filter, stock=stock_filter) }}">
+                                        <i class="bi bi-chevron-double-right"></i>
+                                    </a>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Bulk Actions Panel (hidden by default) -->
+    {% if role in ['Admin', 'Görevli'] %}
+    <div id="bulkActionsPanel" class="position-fixed bottom-0 start-50 translate-middle-x mb-4" style="display: none; z-index: 1050;">
+        <div class="card shadow-lg">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <span class="me-3">
+                        <span id="selectedCount">0</span> ürün seçildi
+                    </span>
+                    <div class="btn-group" role="group">
+                        <button class="btn btn-danger btn-sm" onclick="bulkDelete()">
+                            <i class="bi bi-trash me-1"></i>
+                            Seçilenleri Sil
+                        </button>
+                        <button class="btn btn-info btn-sm" onclick="bulkExport()">
+                            <i class="bi bi-download me-1"></i>
+                            Seçilenleri Aktar
+                        </button>
+                        <button class="btn btn-secondary btn-sm" onclick="clearSelection()">
+                            <i class="bi bi-x-circle me-1"></i>
+                            Seçimi Temizle
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modals will be loaded here -->
+<div id="modalContainer"></div>
+{# Kullanıcı ve Raf Yönetimi modalları her zaman DOM'da olsun #}
+{% include 'modals/user_management.html' %}
+{% include 'modals/shelf_management.html' %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/logs.js') }}"></script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// --- Sütun Genişliği Sürükle & Kaydet ---
+document.addEventListener('DOMContentLoaded', function () {
+    // Otomatik filtreleme (debounce ile)
+    const filterForm = document.getElementById('filterForm');
+    if (filterForm && window.stockManager && typeof window.stockManager.performSearch === 'function') {
+        let debounceTimeout;
+        // Tüm input/selectler için otomatik AJAX filtreleme
+        filterForm.querySelectorAll('input, select').forEach(function(el) {
+            if (el.tagName === 'INPUT' && el.type === 'text') {
+                el.addEventListener('input', function() {
+                    clearTimeout(debounceTimeout);
+                    debounceTimeout = setTimeout(() => {
+                        window.stockManager.performSearch(document.getElementById('search')?.value || '');
+                    }, 400);
+                });
+            } else if (el.tagName === 'SELECT') {
+                el.addEventListener('change', function() {
+                    clearTimeout(debounceTimeout);
+                    debounceTimeout = setTimeout(() => {
+                        window.stockManager.performSearch(document.getElementById('search')?.value || '');
+                    }, 100);
+                });
+            }
+        });
+    }
+
+    // Sütun genişliklerini kullanıcıya göre kaydet
+    const table = document.getElementById('itemsTable');
+    if (!table) return;
+    const username = '{{ session["username"] if session and session["username"] else "default" }}';
+    const storageKey = `itemsTableColWidths_${username}`;
+
+    function loadColWidths() {
+        const saved = localStorage.getItem(storageKey);
+        if (!saved) return;
+        try {
+            const widths = JSON.parse(saved);
+            table.querySelectorAll('th.resizable-col').forEach((th, i) => {
+                if (widths[i]) th.style.width = widths[i];
+            });
+        } catch {}
+    }
+
+    function saveColWidths() {
+        const widths = Array.from(table.querySelectorAll('th.resizable-col'))
+            .map(th => th.offsetWidth + 'px');
+        localStorage.setItem(storageKey, JSON.stringify(widths));
+    }
+
+    let startX, startWidth, currentTh;
+    table.querySelectorAll('th.resizable-col .resize-handle').forEach(handle => {
+        handle.addEventListener('mousedown', function (e) {
+            currentTh = e.target.parentElement;
+            startX = e.pageX;
+            startWidth = currentTh.offsetWidth;
+            document.body.style.cursor = 'col-resize';
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mouseup', onMouseUp);
+            e.preventDefault();
+        });
+    });
+
+    function onMouseMove(e) {
+        if (!currentTh) return;
+        const newWidth = Math.max(40, startWidth + (e.pageX - startX));
+        currentTh.style.width = newWidth + 'px';
+    }
+
+    function onMouseUp() {
+        document.body.style.cursor = '';
+        saveColWidths();
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+        currentTh = null;
+    }
+
+    loadColWidths();
+});
+</script>
+{% endblock %}
